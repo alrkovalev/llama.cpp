@@ -1,4 +1,4 @@
-name: Build Pascal sm_61 CUDA 12.8 (Fast v2)
+name: Build Pascal sm_61 CUDA 12.8 (AVX-only)
 
 on:
   workflow_dispatch:
@@ -25,12 +25,15 @@ jobs:
           cuda: '12.8.0'
           sub-packages: '["nvcc","cudart","cublas","cublas_dev","curand","curand_dev"]'
 
-      - name: Configure CMake for GTX 1070 Ti (sm_61)
+      - name: Configure CMake for GTX 1070 (sm_61) + Sandy Bridge CPU (AVX only)
         run: |
           cmake -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
             -DGGML_NATIVE=OFF `
-            -DGGML_AVX2=ON `
+            -DGGML_AVX=ON `
+            -DGGML_AVX2=OFF `
+            -DGGML_FMA=OFF `
+            -DGGML_F16C=OFF `
             -DGGML_AVX512=OFF `
             -DGGML_CUDA=ON `
             -DCMAKE_CUDA_ARCHITECTURES="61" `
@@ -49,7 +52,7 @@ jobs:
       - name: Upload compiled binaries
         uses: actions/upload-artifact@v4
         with:
-          name: prism-llama-server-sm61-cuda12-v2
+          name: prism-llama-server-sm61-avx-only
           path: |
             build/bin/llama-server.exe
             build/bin/*.dll
